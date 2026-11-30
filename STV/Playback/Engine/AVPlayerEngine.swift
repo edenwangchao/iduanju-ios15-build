@@ -59,7 +59,11 @@ import UIKit
         // prime both audio and video buffers at the seek point so video never races ahead without sound.
         awaitingFirstPlay = (start ?? 0) <= 0
         player.volume = 1.0
-        item.nowPlayingInfo = [MPMediaItemPropertyTitle: title]
+        if #available(iOS 16.0, *) {
+            item.nowPlayingInfo = [MPMediaItemPropertyTitle: title]
+        } else {
+            MPNowPlayingInfoCenter.default().nowPlayingInfo = [MPMediaItemPropertyTitle: title]
+        }
         audioGroup = nil; legibleGroup = nil; audioTracks = []; subtitleTracks = []; selectedAudio = nil; selectedSubtitle = nil
         player.replaceCurrentItem(with: item)
         statusObservation = item.observe(\.status, options: [.new]) { [weak self] item, _ in
@@ -125,7 +129,7 @@ import UIKit
 
     func play(rate: Double) {
         transport.expectPaused(false)
-        player.defaultRate = Float(rate)
+        if #available(iOS 16.0, *) { player.defaultRate = Float(rate) }
         if awaitingFirstPlay {
             awaitingFirstPlay = false
             player.playImmediately(atRate: Float(rate))
@@ -137,7 +141,7 @@ import UIKit
     func pause() { transport.expectPaused(true); player.pause() }
 
     func setRate(_ rate: Double) {
-        player.defaultRate = Float(rate)
+        if #available(iOS 16.0, *) { player.defaultRate = Float(rate) }
         if player.rate != 0 { player.rate = Float(rate) }
     }
 

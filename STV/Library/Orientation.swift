@@ -47,7 +47,7 @@ final class OrientationGate: NSObject, UIApplicationDelegate {
         mask = isPad ? .all : .allButUpsideDown
         refresh()
         if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
-            scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) { _ in }
+            OrientationGate.applyGeometryRequest(scene, mask: .landscapeRight, device: .landscapeRight)
         }
     }
     /// 退出横屏 button.
@@ -64,7 +64,7 @@ final class OrientationGate: NSObject, UIApplicationDelegate {
         mask = .portrait
         refresh()
         if let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first(where: { $0.activationState == .foregroundActive }) {
-            scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait)) { _ in }
+            OrientationGate.applyGeometryRequest(scene, mask: .portrait, device: .portrait)
         }
         // `requestGeometryUpdate`'s closure is an errorHandler (never called on success).
         // Restore sensor rotation after the portrait transition settles.
@@ -83,15 +83,28 @@ final class OrientationGate: NSObject, UIApplicationDelegate {
         }
         mask = .portrait
         if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
-            scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait))
+            OrientationGate.applyGeometryRequest(scene, mask: .portrait, device: .portrait)
         }
         refresh()
     }
+    /// iOS 16+ geometry API; iOS 15 uses the classic UIDevice rotation route.
+    @MainActor private static func applyGeometryRequest(_ scene: UIWindowScene, mask: UIInterfaceOrientationMask, device: UIInterfaceOrientation) {
+        if #available(iOS 16.0, *) {
+            scene.requestGeometryUpdate(.iOS(interfaceOrientations: mask)) { _ in }
+        } else {
+            UIDevice.current.setValue(device.rawValue, forKey: "orientation")
+            UIViewController.attemptRotationToDeviceOrientation()
+        }
+    }
+
     @MainActor private static func refresh() {
         for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
             for win in scene.windows {
-                win.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+                if #available(iOS 16.0, *) {
+                    win.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+                }
             }
         }
+        if #available(iOS 16.0, *) {} else { UIViewController.attemptRotationToDeviceOrientation() }
     }
 }

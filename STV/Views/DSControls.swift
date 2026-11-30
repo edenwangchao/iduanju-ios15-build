@@ -69,7 +69,7 @@ private struct DSSwitchGlyph: View {
             }
             .overlay(alignment: isOn ? .trailing : .leading) {
                 Capsule()
-                    .fill(Color.white.shadow(.drop(color: .black.opacity(0.18), radius: 2.5, y: 1)))
+                    .fill(Color.white.compatShapeShadow(color: .black.opacity(0.18), radius: 2.5, y: 1))
                     .frame(width: pressed ? 34 : 30, height: 24)
                     .padding(3)
             }
@@ -129,7 +129,7 @@ struct DSSlider: View {
         if #available(iOS 26.0, *), dragging {
             Color.clear.liquidGlassCapsule(tone: .clear, interactive: true)
         } else {
-            Capsule().fill(Color.white.shadow(.drop(color: .black.opacity(0.22), radius: 3, y: 1)))
+            Capsule().fill(Color.white.compatShapeShadow(color: .black.opacity(0.22), radius: 3, y: 1))
         }
     }
 
@@ -366,7 +366,7 @@ struct DSLinkRow<V: Hashable>: View {
         self.value = value
     }
     var body: some View {
-        NavigationLink(value: route) {
+        CompatRouteLink(value: route) {
             DSRowLabel(title: title, icon: icon, subtitle: subtitle, value: value, chevron: true).dsRow()
         }
         .buttonStyle(DSRowPress())

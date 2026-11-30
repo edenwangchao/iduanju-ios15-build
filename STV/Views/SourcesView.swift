@@ -165,7 +165,7 @@ struct SourcesView: View {
                     }
                     .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 28)
                 }
-                .scrollDisabled(draggingRow)
+                .compatScrollDisabled(draggingRow)
             }
             .compatOnChange(of: "\(gate.revision)-\(pluginStore.revision)-\(cmsStore.revision)") { _ in list = HomeSource.all }
             .dsSheetChrome([.medium, .large])

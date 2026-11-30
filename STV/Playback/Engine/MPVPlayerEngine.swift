@@ -41,7 +41,7 @@ final class MPVMetalView: UIView {
         contentMode = .scaleAspectFit
         metalLayer.contentsScale = UIScreen.main.scale
         metalLayer.contentsGravity = .resizeAspect
-        metalLayer.wantsExtendedDynamicRangeContent = true
+        if #available(iOS 16.0, *) { metalLayer.wantsExtendedDynamicRangeContent = true }
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }

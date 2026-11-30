@@ -49,7 +49,7 @@ struct SearchView: View {
             if gate.searchSources.isEmpty {
                 VStack(spacing: 16) {
                     DSEmptyState("暂未安装片源插件", systemImage: "puzzlepiece.extension", message: "请前往「我的 → 插件」安装视频或短剧插件后再进行搜索。")
-                    NavigationLink(value: Route.plugins) { PillButtonLabel(title: "前往插件管理") }.buttonStyle(PressScale())
+                    CompatRouteLink(value: Route.plugins) { PillButtonLabel(title: "前往插件管理") }.buttonStyle(PressScale())
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.top, 72)
@@ -163,7 +163,7 @@ struct SearchView: View {
     @ViewBuilder private var suggestionList: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(suggestions, id: \.id) { item in
-                NavigationLink(value: Route.series(item)) {
+                CompatRouteLink(value: Route.series(item)) {
                     HStack(spacing: 10) {
                         Image(systemName: "magnifyingglass").font(.caption).foregroundStyle(STVTheme.tertiary)
                         Text(item.title).dsFont(15, relativeTo: .subheadline).foregroundStyle(STVTheme.text).lineLimit(1)

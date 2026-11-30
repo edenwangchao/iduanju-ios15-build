@@ -268,7 +268,7 @@ final class PlaybackCoordinator: NSObject, @preconcurrency AVPictureInPictureCon
     private var statusObservation: NSKeyValueObservation?
     @Published private(set) var waitingForMedia = false
     private var audioObservers: [NSObjectProtocol] = []
-    private var nowPlaying: MPNowPlayingSession?
+    @available(iOS 16.0, *) private var nowPlaying: MPNowPlayingSession?
     @Published private(set) var pipActive = false
     @Published var pipError: String?
     @Published private(set) var restoringPiP = false
@@ -301,13 +301,15 @@ final class PlaybackCoordinator: NSObject, @preconcurrency AVPictureInPictureCon
         guard observer == nil else { return }
         teardownCompleted = false
         let player = av.player
-        let session = MPNowPlayingSession(players: [player])
-        session.automaticallyPublishesNowPlayingInfo = true
-        nowPlaying = session
-        let commands = session.remoteCommandCenter
-        commands.playCommand.addTarget(self, action: #selector(remotePlay))
-        commands.pauseCommand.addTarget(self, action: #selector(remotePause))
-        commands.togglePlayPauseCommand.addTarget(self, action: #selector(remoteToggle))
+        if #available(iOS 16.0, *) {
+            let session = MPNowPlayingSession(players: [player])
+            session.automaticallyPublishesNowPlayingInfo = true
+            nowPlaying = session
+            let commands = session.remoteCommandCenter
+            commands.playCommand.addTarget(self, action: #selector(remotePlay))
+            commands.pauseCommand.addTarget(self, action: #selector(remotePause))
+            commands.togglePlayPauseCommand.addTarget(self, action: #selector(remoteToggle))
+        }
         #if DEBUG
         // UI tests: an interruption that never ends (STV_FAKE_INTERRUPT=<seconds after start>).
         if let s = ProcessInfo.processInfo.environment["STV_FAKE_INTERRUPT"].flatMap(Double.init) {
@@ -407,7 +409,7 @@ final class PlaybackCoordinator: NSObject, @preconcurrency AVPictureInPictureCon
         av.stop()
         mpvInstance?.shutdown()
         mpvInstance = nil
-        if let commands = nowPlaying?.remoteCommandCenter {
+        if #available(iOS 16.0, *), let commands = nowPlaying?.remoteCommandCenter {
             [commands.playCommand, commands.pauseCommand, commands.togglePlayPauseCommand].forEach { $0.removeTarget(self) }
         }
         if sharedCommandsRegistered {
@@ -418,7 +420,7 @@ final class PlaybackCoordinator: NSObject, @preconcurrency AVPictureInPictureCon
                 MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
             }
         }
-        nowPlaying = nil
+        if #available(iOS 16.0, *) { nowPlaying = nil }
         if pip?.isPictureInPictureActive == true {
             pip?.stopPictureInPicture()
         }
@@ -982,7 +984,9 @@ final class PlaybackCoordinator: NSObject, @preconcurrency AVPictureInPictureCon
                     let next = episodes.indices.filter { $0 > i && $0 <= i + 3 }.map { episodes[$0].vid }
                     Task { await HongguoClient.shared.prefetch(vids: next) }
                 }
-                if engineKind == .avplayer { _ = await nowPlaying?.becomeActiveIfPossible() } else { publishNowPlaying() }
+                if engineKind == .avplayer {
+                    if #available(iOS 16.0, *) { _ = await nowPlaying?.becomeActiveIfPossible() }
+                } else { publishNowPlaying() }
             } catch {
                 guard activation == token, !(error is CancellationError) else { return }
                 // Resolving failed (dead line, parser down): the same episode on another line may be fine.
@@ -1149,7 +1153,14 @@ final class PlaybackCoordinator: NSObject, @preconcurrency AVPictureInPictureCon
         gen.appliesPreferredTrackTransform = true
         gen.requestedTimeToleranceBefore = .zero
         gen.requestedTimeToleranceAfter = CMTime(seconds: 0.5, preferredTimescale: 600)
-        guard let cg = try? await gen.image(at: .zero).image else { return nil }
+        let cg: CGImage
+        if #available(iOS 16.0, *) {
+            guard let got = try? await gen.image(at: .zero).image else { return nil }
+            cg = got
+        } else {
+            guard let got = try? gen.copyCGImage(at: .zero, actualTime: nil) else { return nil }
+            cg = got
+        }
         return UIImage(cgImage: cg)
     }
 

@@ -110,7 +110,7 @@ struct NovelMediaPlayer: View {
     private var artwork: some View {
         BookArt(url: book["cover"], title: title, author: book["author"], maxPixelSize: CoverPixels.hero)
             .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-            .background { RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Color.black.shadow(.drop(color: .black.opacity(0.45), radius: 26, y: 18))).padding(1) }
+            .background { RoundedRectangle(cornerRadius: 26, style: .continuous).fill(Color.black.compatShapeShadow(color: .black.opacity(0.45), radius: 26, y: 18)).padding(1) }
     }
 
     /// Floating glass transport panel.

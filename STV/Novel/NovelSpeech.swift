@@ -43,7 +43,12 @@ final class NovelSpeaker: NSObject, AVSpeechSynthesizerDelegate, ObservableObjec
 
     static func label(_ v: AVSpeechSynthesisVoice) -> String {
         let region = v.language == "zh-CN" ? "普通话" : v.language == "zh-TW" ? "台湾" : v.language == "zh-HK" ? "粤语" : v.language
-        let q = v.quality == .premium ? " · 高级" : v.quality == .enhanced ? " · 增强" : ""
+        let q: String
+        if #available(iOS 16.0, *) {
+            q = v.quality == .premium ? " · 高级" : v.quality == .enhanced ? " · 增强" : ""
+        } else {
+            q = ""
+        }
         return "\(v.name)（\(region)\(q)）"
     }
 

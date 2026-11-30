@@ -105,7 +105,7 @@ struct ActorView: View {
                         .contextMenu { Button("复制名字", systemImage: "doc.on.doc") { UIPasteboard.general.string = displayName } }
                     if !actor.role.isEmpty { Text(actor.role).font(.subheadline).foregroundStyle(STVTheme.secondary) }
                     if !displayName.isEmpty {
-                        NavigationLink(value: Route.searchFor(displayName, source: preferredSearchSource)) {
+                        CompatRouteLink(value: Route.searchFor(displayName, source: preferredSearchSource)) {
                             HStack(spacing: 5) {
                                 Image(systemName: "magnifyingglass").font(.system(size: 12, weight: .semibold))
                                 Text("搜索全站作品").dsFont(13, .semibold, relativeTo: .footnote)
@@ -132,7 +132,7 @@ struct ActorView: View {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(alignment: .top, spacing: 14) {
                                 ForEach(rel) { c in
-                                    NavigationLink(value: Route.actor(c)) {
+                                    CompatRouteLink(value: Route.actor(c)) {
                                         VStack(spacing: 6) {
                                             ActorAvatar(url: c.avatar, size: 56)
                                             Text(c.name).font(.caption).foregroundStyle(STVTheme.text).lineLimit(1)
@@ -151,7 +151,7 @@ struct ActorView: View {
                     VStack(spacing: 12) {
                         ErrorStateView(error: error) { Task { await load() } }
                         if !displayName.isEmpty {
-                            NavigationLink(value: Route.searchFor(displayName, source: preferredSearchSource)) {
+                            CompatRouteLink(value: Route.searchFor(displayName, source: preferredSearchSource)) {
                                 PillButtonLabel(title: "改为搜索「\(displayName)」", small: true)
                             }.buttonStyle(PressScale())
                         }
@@ -160,7 +160,7 @@ struct ActorView: View {
                     VStack(spacing: 12) {
                         Text("暂无作品").font(.subheadline).foregroundStyle(STVTheme.secondary)
                         if !displayName.isEmpty {
-                            NavigationLink(value: Route.searchFor(displayName, source: preferredSearchSource)) {
+                            CompatRouteLink(value: Route.searchFor(displayName, source: preferredSearchSource)) {
                                 PillButtonLabel(title: "去搜索「\(displayName)」", small: true)
                             }.buttonStyle(PressScale())
                         }

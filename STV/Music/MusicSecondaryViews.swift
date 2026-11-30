@@ -2530,7 +2530,7 @@ struct MusicArtistDetailView: View {
                             spacing: 16
                         ) {
                             ForEach(d.albums) { al in
-                                NavigationLink(value: Route.musicAlbum(MusicAlbumRef(
+                                CompatRouteLink(value: Route.musicAlbum(MusicAlbumRef(
                                     name: al.name,
                                     albumId: al.id,
                                     artist: al.artist,
@@ -2600,7 +2600,7 @@ struct MusicAlbumDetailView: View {
                         .font(.system(size: 22, weight: .black))
                         .foregroundStyle(YMTheme.fg(scheme))
                         .multilineTextAlignment(.center)
-                    NavigationLink(value: Route.musicArtist(MusicArtistRef(
+                    CompatRouteLink(value: Route.musicArtist(MusicArtistRef(
                         name: detail?.artist ?? ref.artist,
                         artistId: detail?.artistId ?? ref.artistId,
                         source: ref.source,

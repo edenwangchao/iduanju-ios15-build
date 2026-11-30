@@ -129,7 +129,7 @@ struct CategoryView: View {
                                 .liquidGlass(Capsule(), interactive: true)
                             }
                         }
-                        NavigationLink(value: Route.search) { DSBarLabel(systemName: "magnifyingglass") }
+                        CompatRouteLink(value: Route.search) { DSBarLabel(systemName: "magnifyingglass") }
                             .buttonStyle(GlassPress())
                             .accessibilityLabel("搜索")
                     }
@@ -302,7 +302,7 @@ struct CategoryView: View {
     private func pluginInstallEmpty(title: String, message: String) -> some View {
         VStack(spacing: 16) {
             DSEmptyState(title, systemImage: "puzzlepiece.extension", message: message)
-            NavigationLink(value: Route.plugins) {
+            CompatRouteLink(value: Route.plugins) {
                 PillButtonLabel(title: "前往插件管理")
             }
             .buttonStyle(PressScale())

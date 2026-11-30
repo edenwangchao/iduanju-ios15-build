@@ -1274,7 +1274,7 @@ struct PillSlider: View {
                     Spacer()
                     trailing.padding(.trailing, 16)
                 }
-                Circle().fill(thumb.shadow(.drop(color: .black.opacity(0.16), radius: dragging ? 5 : 3, y: 1)))
+                Circle().fill(thumb.compatShapeShadow(color: .black.opacity(0.16), radius: dragging ? 5 : 3, y: 1))
                     .overlay { if let label { Text(label).font(.system(size: 13, weight: .medium)).foregroundStyle(ink).lineLimit(1).minimumScaleFactor(0.7) } }
                     .frame(width: d, height: d)
                     .scaleEffect(dragging ? 1.1 : 1)

@@ -97,7 +97,7 @@ private struct DSCardGround: ViewModifier {
                 // Inside a glass sheet a card is only a quiet fill, so the sheet stays one piece of glass.
                 shape.fill(STVTheme.glass)
             } else if scheme == .light {
-                shape.fill(STVTheme.card.shadow(.drop(color: STVTheme.shadowSoft, radius: 14, y: 10)))
+                shape.fill(STVTheme.card.compatShapeShadow(color: STVTheme.shadowSoft, radius: 14, y: 10))
             } else {
                 shape.fill(STVTheme.card)
             }
@@ -406,7 +406,7 @@ private struct ToneChipBody<L: View>: View {
                 content.liquidGlassCapsule(tone: on && !neutral ? .tinted(STVTheme.accentSoft) : .regular, interactive: true)
             } else {
                 content.background {
-                    Capsule().fill(on && neutral ? AnyShapeStyle(fill.shadow(.drop(color: STVTheme.shadowThumb, radius: 3, y: 1.5))) : AnyShapeStyle(fill))
+                    Capsule().fill(on && neutral ? AnyShapeStyle(fill.compatShapeShadow(color: STVTheme.shadowThumb, radius: 3, y: 1.5)) : AnyShapeStyle(fill))
                     if on {
                         Capsule().strokeBorder(rim, lineWidth: 1.0)
                     } else {
@@ -1010,7 +1010,7 @@ struct PosterCellView: View {
     var subtitle: String? = nil
     @Environment(\.zoomNS) private var ns
     var body: some View {
-        NavigationLink(value: Route.series(series)) {
+        CompatRouteLink(value: Route.series(series)) {
             VStack(alignment: .leading, spacing: 0) {
                 PosterArt(series: series, rank: rank).zoomSource(series.id, ns)
                 Text(series.title).font(.system(size: 14, weight: .semibold)).foregroundStyle(STVTheme.text).lineLimit(1)
@@ -1033,7 +1033,7 @@ struct RankListRow: View {
     let rank: Int
     @Environment(\.zoomNS) private var ns
     var body: some View {
-        NavigationLink(value: Route.series(series)) {
+        CompatRouteLink(value: Route.series(series)) {
             HStack(spacing: 12) {
                 Text("\(rank)").font(.system(size: 20, weight: .heavy)).italic()
                     .foregroundStyle(STVTheme.rankColor(rank)).frame(width: 26)

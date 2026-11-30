@@ -224,9 +224,17 @@ struct PlayerProgressBar: View {
                 scrubbing = false
                 onInteract()
             }
-        let tapPart = SpatialTapGesture().onEnded { v in
-            co.seek(fraction: min(1, max(0, v.location.x / max(1, w))))
-            onInteract()
+        let tapPart: AnyGesture<Void>
+        if #available(iOS 16.0, *) {
+            tapPart = AnyGesture(SpatialTapGesture().onEnded { v in
+                co.seek(fraction: min(1, max(0, v.location.x / max(1, w))))
+                onInteract()
+            })
+        } else {
+            tapPart = AnyGesture(TapGesture().onEnded { _ in
+                co.seek(fraction: min(1, max(0, (drag ?? played) / max(1, duration))))
+                onInteract()
+            })
         }
         return dragPart.exclusively(before: tapPart)
     }
@@ -430,7 +438,7 @@ struct PlayerChromeShotHost: View {
         }
         .preferredColorScheme(.dark)
         .statusBarHidden(true)
-        .persistentSystemOverlays(.hidden)
+        .compatPersistentSystemOverlaysHidden()
         .task {
             // Timed phases so an external script can screenshot each state.
             try? await Task.sleep(nanoseconds: 1_500_000_000)

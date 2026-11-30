@@ -10,7 +10,7 @@ import UIKit
 extension Task where Failure == Never {
     /// iOS 16+ `Task.sleep(for:)` replacement usable on iOS 15.6 (non-throwing).
     static func compatSleep(seconds: Double) async {
-        try? await Task.sleep(nanoseconds: UInt64(max(0, seconds) * 1_000_000_000))
+        try? await Task<Never, Error>.sleep(nanoseconds: UInt64(max(0, seconds) * 1_000_000_000))
     }
 }
 
@@ -144,6 +144,7 @@ struct CompatDetents: ExpressibleByArrayLiteral, Equatable {
     enum Kind: Equatable { case medium, large, height(CGFloat) }
     let kinds: [Kind]
 
+    init(kinds: [Kind]) { self.kinds = kinds }
     init(arrayLiteral elements: Kind...) { self.kinds = elements }
     static let medium = CompatDetents(kinds: [.medium])
     static let large = CompatDetents(kinds: [.large])
@@ -191,24 +192,33 @@ extension View {
 /// - Bound to `[Route]`: iOS 16+ uses `NavigationStack(path:)` (accepts a Hashable array directly);
 ///   iOS 15 uses a UINavigationController bridge driven by the same array.
 struct CompatNavigationStack<Content: View>: View {
-    @ViewBuilder var content: () -> Content
+    private enum Storage {
+        case plain(() -> Content)
+        case bound(Binding<[Route]>, () -> Content)
+    }
+    private let storage: Storage
 
     var body: some View {
-        if #available(iOS 16.0, *) {
-            NavigationStack(content: content)
-        } else {
-            NavigationView(content: content)
-                .navigationViewStyle(.stack)
+        switch storage {
+        case .plain(let make):
+            if #available(iOS 16.0, *) {
+                NavigationStack(root: make)
+            } else {
+                NavigationView(content: make)
+                    .navigationViewStyle(.stack)
+            }
+        case .bound(let path, let make):
+            BoundRoutesStack(path: path, content: make)
         }
     }
 
     init(@ViewBuilder content: @escaping () -> Content) {
-        self.content = content
+        self.storage = .plain(content)
     }
 
     /// Path-bound variant: pushes are route-driven so both OS branches stay in sync.
     init(path: Binding<[Route]>, @ViewBuilder content: @escaping () -> Content) {
-        self.content = { BoundRoutesStack(path: path, content: content) }
+        self.storage = .bound(path, content)
     }
 }
 
@@ -344,7 +354,7 @@ private struct LegacyNavStack<Content: View>: UIViewControllerRepresentable {
 
 extension UINavigationController {
     /// Pop-to-VC with completion; iOS 15 has no completion-based overload.
-    func popToViewController(_ vc: UIViewController, animated: Bool, completion: @escaping (UIViewController?) -> Void) {
+    func popToViewController(_ vc: UIViewController, animated: Bool, completion: @escaping ([UIViewController]?) -> Void) {
         let popped = popToViewController(vc, animated: animated)
         if animated, let coordinator = transitionCoordinator {
             coordinator.animate(alongsideTransition: nil) { _ in completion(popped) }
@@ -396,7 +406,7 @@ struct ExploreControlsCompat<Content: View>: View {
 
     var body: some View {
         if #available(iOS 16.0, *) {
-            ExploreControlsLayout(spacing: spacing, content: content)
+            ExploreControlsLayout(spacing: spacing) { content() }
         } else {
             // iOS 15: adaptive grid; flex basis/grow are hints a grid can't fully reproduce,
             // but controls remain usable and readable.
@@ -453,6 +463,68 @@ extension View {
             self.navigationDestination(for: V.self) { v in destination(v) }
         } else {
             self.sheet(item: selection) { v in destination(v) }
+        }
+    }
+}
+
+
+// MARK: - More iOS 16+ SwiftUI helpers
+
+/// Route-based navigation link. iOS 16 uses the native value link; iOS 15 pushes
+/// through the global Router, which the compat navigation stack binds to its path.
+struct CompatRouteLink<Label: View>: View {
+    let value: Route
+    @ViewBuilder var label: () -> Label
+
+    var body: some View {
+        if #available(iOS 16.0, *) {
+            NavigationLink(value: value, label: label)
+        } else {
+            Button { Router.push(value) } label: { label() }
+                .buttonStyle(.plain)
+        }
+    }
+}
+
+extension View {
+    /// iOS 16+ `.scrollDisabled(_:)`; no-op on iOS 15.
+    @ViewBuilder
+    func compatScrollDisabled(_ disabled: Bool) -> some View {
+        if #available(iOS 16.0, *) {
+            self.scrollDisabled(disabled)
+        } else {
+            self
+        }
+    }
+
+    /// iOS 16+ `.persistentSystemOverlays(_:)`; no-op on iOS 15.
+    @ViewBuilder
+    func compatPersistentSystemOverlaysHidden() -> some View {
+        if #available(iOS 16.0, *) {
+            self.persistentSystemOverlays(.hidden)
+        } else {
+            self
+        }
+    }
+
+    /// iOS 16+ `.onTapGesture(coordinateSpace:perform:)`; iOS 15 reports `.zero`.
+    @ViewBuilder
+    func compatTapAtPoint(_ perform: @escaping (CGPoint) -> Void) -> some View {
+        if #available(iOS 16.0, *) {
+            self.onTapGesture(coordinateSpace: .local, perform: perform)
+        } else {
+            self.onTapGesture { perform(.zero) }
+        }
+    }
+}
+
+/// iOS 16+ `ShapeStyle.shadow(.drop(...))`; iOS 15 keeps the plain style.
+extension ShapeStyle {
+    func compatShapeShadow(color: Color, radius: CGFloat, x: CGFloat = 0, y: CGFloat = 0) -> AnyShapeStyle {
+        if #available(iOS 16.0, *) {
+            AnyShapeStyle(self.shadow(.drop(color: color, radius: radius, x: x, y: y)))
+        } else {
+            AnyShapeStyle(self)
         }
     }
 }

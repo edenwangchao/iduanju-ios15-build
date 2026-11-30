@@ -11,7 +11,8 @@ struct NovelTextView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> UITextView {
         // TextKit 1 sizes CJK chapters synchronously so scroll mode never collapses or drifts on jump.
-        let v = UITextView(usingTextLayoutManager: false)
+        let v: UITextView
+        if #available(iOS 16.0, *) { v = UITextView(usingTextLayoutManager: false) } else { v = UITextView() }
         v.isEditable = false
         v.isSelectable = false
         v.isScrollEnabled = false
@@ -30,6 +31,7 @@ struct NovelTextView: UIViewRepresentable {
         v.attributedText = text
     }
 
+    @available(iOS 16.0, *)
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
         let w = max(1, proposal.width ?? 320)
         if let h = proposal.height, h.isFinite, h > 0 { return CGSize(width: w, height: h) }
@@ -259,7 +261,7 @@ struct NovelHomeView: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
-        .background { RoundedRectangle(cornerRadius: 22, style: .continuous).fill(colors.1.shadow(.drop(color: STVTheme.barShadow, radius: 14, y: 10))).padding(1) }
+        .background { RoundedRectangle(cornerRadius: 22, style: .continuous).fill(colors.1.compatShapeShadow(color: STVTheme.barShadow, radius: 14, y: 10)).padding(1) }
         .padding(.horizontal, 16)
     }
 
@@ -463,7 +465,7 @@ struct BookShadow: ViewModifier {
     func body(content: Content) -> some View {
         content.background {
             RoundedRectangle(cornerRadius: corner, style: .continuous)
-                .fill(Color.black.opacity(0.9).shadow(.drop(color: .black.opacity(0.22), radius: 7, y: 4)))
+                .fill(Color.black.opacity(0.9).compatShapeShadow(color: .black.opacity(0.22), radius: 7, y: 4))
                 .padding(1)
         }
     }

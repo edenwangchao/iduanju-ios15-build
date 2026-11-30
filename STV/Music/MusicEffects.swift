@@ -416,9 +416,9 @@ enum MusicFXTap {
                 st.process(UnsafeMutableAudioBufferListPointer(abl), frames: Int(framesOut.pointee))
             }
         )
-        var tapOut: MTAudioProcessingTap?
+        var tapOut: Unmanaged<MTAudioProcessingTap>?
         guard MTAudioProcessingTapCreate(kCFAllocatorDefault, &callbacks, kMTAudioProcessingTapCreationFlag_PostEffects, &tapOut) == noErr,
-              let tap = tapOut else { return nil }
+              let tap = tapOut?.takeRetainedValue() else { return nil }
         let params = AVMutableAudioMixInputParameters(track: track)
         params.audioTapProcessor = tap
         let mix = AVMutableAudioMix()

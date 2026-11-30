@@ -170,9 +170,9 @@ struct ChannelFeedView: View {
     /// One glass capsule with the feed's four actions.
     private var tools: some View {
         HStack(spacing: 0) {
-            NavigationLink(value: Route.tgSearch(only)) { toolIcon("magnifyingglass") }.accessibilityIdentifier("tg.search").accessibilityLabel("搜索频道")
-            NavigationLink(value: Route.downloads) { toolIcon("arrow.down.circle") }.accessibilityIdentifier("tg.downloads").accessibilityLabel("下载管理")
-            NavigationLink(value: Route.tgManage) { toolIcon("slider.horizontal.3") }.accessibilityIdentifier("tg.manage").accessibilityLabel("频道管理")
+            CompatRouteLink(value: Route.tgSearch(only)) { toolIcon("magnifyingglass") }.accessibilityIdentifier("tg.search").accessibilityLabel("搜索频道")
+            CompatRouteLink(value: Route.downloads) { toolIcon("arrow.down.circle") }.accessibilityIdentifier("tg.downloads").accessibilityLabel("下载管理")
+            CompatRouteLink(value: Route.tgManage) { toolIcon("slider.horizontal.3") }.accessibilityIdentifier("tg.manage").accessibilityLabel("频道管理")
             Button { Task { await store.refresh(only) } } label: { toolIcon("arrow.clockwise") }
                 .accessibilityIdentifier("tg.refresh").accessibilityLabel("刷新")
         }

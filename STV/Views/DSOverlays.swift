@@ -382,6 +382,7 @@ struct DSSpinner: View {
         let pulse: Bool
         func makeUIView(context: Context) -> Arc { Arc() }
         func updateUIView(_ v: Arc, context: Context) { v.configure(tint: tint, line: line, pulse: pulse) }
+        @available(iOS 16.0, *)
         func sizeThatFits(_ proposal: ProposedViewSize, uiView: Arc, context: Context) -> CGSize? {
             CGSize(width: proposal.width ?? 22, height: proposal.height ?? 22)
         }

@@ -268,7 +268,7 @@ struct PlayerScreen: View {
         .compatToolbarHidden()
         .compatTabBarHidden()
         .statusBarHidden(landscape || !controlsVisible || panel == .danmaku)
-        .persistentSystemOverlays(.hidden)
+        .compatPersistentSystemOverlaysHidden()
         .task(id: co.current) {
             guard !series.source.isLongVideo, suppliedDetail == nil, co.autoNextDrama,
                   let cur = co.current, let d = co.detail, !co.episodes.isEmpty,
@@ -1986,7 +1986,7 @@ private struct EpisodeFeed18<Stage: View>: View {
         }
         .accessibilityIdentifier("player.feed")
         .accessibilityValue(feedSettled ? "idle" : "scrolling")
-        .scrollDisabled(isScrollDisabled)
+        .compatScrollDisabled(isScrollDisabled)
     }
 }
 

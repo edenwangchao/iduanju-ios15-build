@@ -472,7 +472,7 @@ struct HomeView: View {
                 .padding(.top, 6)
             } else {
                 HStack(spacing: 10) {
-                    NavigationLink(value: Route.searchFromSource(activeSearchSource)) {
+                    CompatRouteLink(value: Route.searchFromSource(activeSearchSource)) {
                         DSSearchBarLabel()
                             .padding(.horizontal, 14).frame(height: 42).contentShape(Capsule())
                             .background(YMControlSurface(shape: Capsule(style: .continuous), floating: true))
@@ -855,7 +855,7 @@ struct HomeView: View {
                 }
                 .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 28)
             }
-            .scrollDisabled(draggingSourceRow)
+            .compatScrollDisabled(draggingSourceRow)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("home.channelPanel")
@@ -1100,7 +1100,7 @@ private struct HomePluginsEmptyPage: View {
                     systemImage: "puzzlepiece.extension",
                     message: "App 保持纯净，不内置第三方片源与插件。你可以导入外部 .idjplugin 插件包、添加订阅，或向右滑动使用频道、漫画与小说。"
                 )
-                NavigationLink(value: Route.plugins) {
+                CompatRouteLink(value: Route.plugins) {
                     PillButtonLabel(title: "前往安装插件")
                 }
                 .buttonStyle(PressScale())
@@ -1186,7 +1186,7 @@ private struct HomeFeedPage: View {
         ScrollView(.horizontal, showsIndicators: false) {
             LazyHStack(spacing: 8) {
                 ForEach(Array(boards.enumerated()), id: \.element.id) { i, b in
-                    NavigationLink(value: Route.board(b)) { Text(b.title) }
+                    CompatRouteLink(value: Route.board(b)) { Text(b.title) }
                     .buttonStyle(ToneChipStyle(on: i == 0, neutral: true))
                     .accessibilityIdentifier("home.sub.\(b.title)")
                 }
@@ -1777,7 +1777,7 @@ private struct PosterHero: View {
                     if isTablet {
                         tabletPage(s, rank: i + 1)
                     } else {
-                        NavigationLink(value: Route.series(s)) { page(s, rank: i + 1) }.buttonStyle(.plain)
+                        CompatRouteLink(value: Route.series(s)) { page(s, rank: i + 1) }.buttonStyle(.plain)
                     }
                 }
                 .tag(i)
@@ -1795,7 +1795,7 @@ private struct PosterHero: View {
                 .strokeBorder(Color.white.opacity(0.22), style: StrokeStyle(lineWidth: 1.15, lineCap: .round, dash: [7, 5]))
         )
         // Shadow of a plain shape behind the card: radius stays inside horizontal pagePadding so the pager never clips it.
-        .background { RoundedRectangle(cornerRadius: corner, style: .continuous).fill(Color.black.shadow(.drop(color: .black.opacity(isTablet ? 0.20 : 0.22), radius: isTablet ? 14 : 15, y: isTablet ? 8 : 14))).padding(1) }
+        .background { RoundedRectangle(cornerRadius: corner, style: .continuous).fill(Color.black.compatShapeShadow(color: .black.opacity(isTablet ? 0.20 : 0.22), radius: isTablet ? 14 : 15, y: isTablet ? 8 : 14)).padding(1) }
         // Auto-advance; the timer restarts on every page change, so a manual swipe gets a full 6 s.
         .task(id: "\(picks.count)-\(index)") {
             guard picks.count > 1, Self.autoAdvance else { return }
@@ -1891,7 +1891,7 @@ private struct PosterHero: View {
                 }
                 Spacer(minLength: 14)
                 HStack(spacing: 10) {
-                    NavigationLink(value: Route.play(s, prog?.episodeIndex ?? 0)) {
+                    CompatRouteLink(value: Route.play(s, prog?.episodeIndex ?? 0)) {
                         HStack(spacing: 7) {
                             Image(systemName: "play.fill").font(.system(size: 13, weight: .bold))
                             Text(playTitle).font(.system(size: 14.5, weight: .semibold))
@@ -1917,7 +1917,7 @@ private struct PosterHero: View {
                     .buttonStyle(PressScale(scale: 0.97))
                     .accessibilityLabel(playTitle)
 
-                    NavigationLink(value: Route.series(s)) {
+                    CompatRouteLink(value: Route.series(s)) {
                         Text("详情")
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundStyle(.white)
@@ -1942,7 +1942,7 @@ private struct PosterHero: View {
 
             Spacer(minLength: 8)
 
-            NavigationLink(value: Route.series(s)) {
+            CompatRouteLink(value: Route.series(s)) {
                 CoverView(url: s.cover, corner: 16, maxPixelSize: landscape ? CoverPixels.wide : CoverPixels.poster)
                     .frame(width: posterW, height: posterH)
                     .overlay(YMWobblyFrame(seed: UInt64(abs(s.id.hashValue) % 97 + 11), inset: -2).stroke(Color.white.opacity(0.45), lineWidth: 1.35))
@@ -2059,7 +2059,7 @@ struct HomeContinueRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             DSSectionHeader(title: "继续观看", inset: layout.pagePadding) {
-                NavigationLink(value: Route.history) { MoreLabel() }.buttonStyle(.plain).accessibilityIdentifier("home.more.继续观看")
+                CompatRouteLink(value: Route.history) { MoreLabel() }.buttonStyle(.plain).accessibilityIdentifier("home.more.继续观看")
             }
             if layout.continueGridCols > 0 {
                 let cols = Array(repeating: GridItem(.flexible(), spacing: 14, alignment: .top), count: layout.continueGridCols)
@@ -2074,10 +2074,10 @@ struct HomeContinueRow: View {
                     LazyHStack(spacing: 10) {
                         ForEach(items) { p in
                             ZStack(alignment: .trailing) {
-                                NavigationLink(value: Route.series(p.series)) { card(p) }
+                                CompatRouteLink(value: Route.series(p.series)) { card(p) }
                                     .buttonStyle(PressScale(scale: 0.98))
                                     .contextMenu { Button("删除观看记录", systemImage: "trash", role: .destructive) { LibraryStore.shared.removeProgress(p.series) } }
-                                NavigationLink(value: Route.play(p.series, p.episodeIndex)) { playButton }
+                                CompatRouteLink(value: Route.play(p.series, p.episodeIndex)) { playButton }
                                     .buttonStyle(PressScale()).padding(.trailing, 12)
                                     .accessibilityLabel("继续播放 \(p.series.title)")
                             }
@@ -2094,7 +2094,7 @@ struct HomeContinueRow: View {
     private func tabletContinueCard(_ p: WatchProgress) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             ZStack(alignment: .bottomTrailing) {
-                NavigationLink(value: Route.series(p.series)) {
+                CompatRouteLink(value: Route.series(p.series)) {
                     Color.clear
                         .aspectRatio(16 / 9, contentMode: .fit)
                         .overlay {
@@ -2137,7 +2137,7 @@ struct HomeContinueRow: View {
                 .buttonStyle(PressScale(scale: 0.98))
                 .contextMenu { Button("删除观看记录", systemImage: "trash", role: .destructive) { LibraryStore.shared.removeProgress(p.series) } }
 
-                NavigationLink(value: Route.play(p.series, p.episodeIndex)) {
+                CompatRouteLink(value: Route.play(p.series, p.episodeIndex)) {
                     Image(systemName: "play.fill")
                         .font(.system(size: 13, weight: .bold))
                         .foregroundStyle(.white)
@@ -2207,7 +2207,7 @@ struct HomeShelf: View {
         VStack(alignment: .leading, spacing: 12) {
             DSSectionHeader(title: title, note: note, inset: layout.pagePadding) {
                 if let more {
-                    NavigationLink(value: Route.board(more)) { MoreLabel() }.buttonStyle(.plain).accessibilityIdentifier("home.more.\(title)")
+                    CompatRouteLink(value: Route.board(more)) { MoreLabel() }.buttonStyle(.plain).accessibilityIdentifier("home.more.\(title)")
                 }
             }
             if !items.isEmpty {

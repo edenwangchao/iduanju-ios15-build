@@ -107,7 +107,7 @@ struct TVBoxHubView: View {
                     if hub.mode == .vod {
                         if let site = s.site { source(site.site.name, site.site.kind) }
                     } else if let live = s.live { source(live.live.name, live.live.kind) }
-                    NavigationLink(value: Route.tvboxConfig) { DSBarLabel(systemName: "gearshape") }
+                    CompatRouteLink(value: Route.tvboxConfig) { DSBarLabel(systemName: "gearshape") }
                         .buttonStyle(GlassPress())
                         .accessibilityLabel("TVBox 配置").accessibilityIdentifier("tvbox.config")
                 }

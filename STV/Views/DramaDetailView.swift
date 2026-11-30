@@ -515,7 +515,7 @@ struct DramaDetailView: View {
                                     .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(STVTheme.hairline, lineWidth: 0.6))
                             }
                             ForEach(actorNames, id: \.self) { name in
-                                NavigationLink(value: Route.searchFor(name, source: series.source)) {
+                                CompatRouteLink(value: Route.searchFor(name, source: series.source)) {
                                     HStack(spacing: 4) {
                                         Image(systemName: "person.fill").font(.system(size: 9.5)).foregroundStyle(STVTheme.tertiary)
                                         Text(name).font(.system(size: 11.5, weight: .medium)).foregroundStyle(STVTheme.text).lineLimit(1)
@@ -811,9 +811,9 @@ struct DramaDetailView: View {
                                 if target.pluginID == nil { target.pluginID = pid }
                                 return target
                             }()
-                            NavigationLink(value: Route.actor(resolvedActor)) { cell }.buttonStyle(PressScale())
+                            CompatRouteLink(value: Route.actor(resolvedActor)) { cell }.buttonStyle(PressScale())
                         } else if !c.name.isEmpty {
-                            NavigationLink(value: Route.searchFor(c.name, source: series.source)) { cell }.buttonStyle(PressScale())
+                            CompatRouteLink(value: Route.searchFor(c.name, source: series.source)) { cell }.buttonStyle(PressScale())
                         } else {
                             cell
                         }
@@ -844,7 +844,7 @@ struct DramaDetailView: View {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
                 ForEach(sources) { s in
                     let on = s.id == current
-                    NavigationLink(value: Route.play(series, 0)) {
+                    CompatRouteLink(value: Route.play(series, 0)) {
                         VStack(spacing: 3) {
                             Text(s.quality ?? "默认").dsFont(15, .semibold, relativeTo: .subheadline).lineLimit(1).minimumScaleFactor(0.8)
                             Text(s.kind == .hls || s.kind == .hlsAES ? "HLS" : "MP4").font(.caption2)
@@ -888,7 +888,7 @@ struct DramaDetailView: View {
     @ViewBuilder private func relatedShelf(_ items: [HGSeries], currentId: String) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             DSSectionHeader(title: "同系列剧集", note: "共 \(items.count) 季", inset: 20) {
-                NavigationLink(value: Route.searchFor(SeasonParser.parse(detail?.title ?? series.title).base, source: series.source)) {
+                CompatRouteLink(value: Route.searchFor(SeasonParser.parse(detail?.title ?? series.title).base, source: series.source)) {
                     MoreLabel(title: "搜全系列", icon: "magnifyingglass")
                 }
                 .accessibilityIdentifier("detail.series.search")
@@ -899,7 +899,7 @@ struct DramaDetailView: View {
                         let on = s.seriesId == currentId
                         if on { relatedPoster(s, current: true, label: SeasonStore.label(s, in: items)) }
                         else {
-                            NavigationLink(value: Route.series(s)) { relatedPoster(s, current: false, label: SeasonStore.label(s, in: items)) }
+                            CompatRouteLink(value: Route.series(s)) { relatedPoster(s, current: false, label: SeasonStore.label(s, in: items)) }
                                 .buttonStyle(PressScale(scale: 0.97))
                         }
                     }
@@ -1062,7 +1062,7 @@ private struct DetailPlayButton: View {
 
     var body: some View {
         let frac = resume?.fraction ?? 0
-        NavigationLink(value: Route.play(series, resume?.episodeIndex)) {
+        CompatRouteLink(value: Route.play(series, resume?.episodeIndex)) {
             HStack(spacing: 8) {
                 Image(systemName: "play.fill")
                     .font(.system(size: 13, weight: .bold))
@@ -1226,7 +1226,7 @@ private struct EpisodeCells: View {
                 .accessibilityLabel(named && !e.title.isEmpty ? e.title : "第 \(e.ep) 集")
                 .accessibilityValue(on ? "上次看到" : (watched ? "已看" : ""))
         } else {
-            NavigationLink(value: Route.play(series, i)) { label }
+            CompatRouteLink(value: Route.play(series, i)) { label }
                 .buttonStyle(PressScale(scale: 0.94))
                 .accessibilityLabel(named && !e.title.isEmpty ? e.title : "第 \(e.ep) 集")
                 .accessibilityValue(on ? "上次看到" : (watched ? "已看" : ""))
@@ -1268,7 +1268,7 @@ private struct PosterLift: ViewModifier {
     func body(content: Content) -> some View {
         content.background {
             RoundedRectangle(cornerRadius: corner, style: .continuous)
-                .fill(Color.black.shadow(.drop(color: .black.opacity(0.34), radius: 14, y: 10)))
+                .fill(Color.black.compatShapeShadow(color: .black.opacity(0.34), radius: 14, y: 10))
                 .padding(1)
         }
     }

@@ -105,7 +105,7 @@ private struct VodCellView: View {
                 .accessibilityIdentifier(item.folder ? "tvbox.folder" : "tvbox.action")
         } else {
             let s = item.series
-            NavigationLink(value: Route.series(s)) { face(s.id) }
+            CompatRouteLink(value: Route.series(s)) { face(s.id) }
                 .buttonStyle(PressScale(scale: 0.97))
                 .accessibilityIdentifier("tvbox.card")
         }
@@ -182,7 +182,7 @@ struct TVBoxContinueRow: View {
     }
 
     private func card(_ p: WatchProgress) -> some View {
-        NavigationLink(value: Route.play(p.series, p.episodeIndex)) {
+        CompatRouteLink(value: Route.play(p.series, p.episodeIndex)) {
             HStack(spacing: 10) {
                 CoverView(url: p.series.cover, corner: 9, maxPixelSize: CoverPixels.thumb).frame(width: 48, height: 64)
                 VStack(alignment: .leading, spacing: 0) {

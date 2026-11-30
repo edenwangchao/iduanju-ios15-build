@@ -288,7 +288,7 @@ private struct ProfileLibrary: View {
         if !watching.isEmpty { ContinueRow(items: watching) }
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader(title: "我的收藏") {
-                NavigationLink(value: Route.favorites) { MoreLabel(title: favorites.isEmpty ? "管理" : "管理 · \(favorites.count)") }.buttonStyle(.plain)
+                CompatRouteLink(value: Route.favorites) { MoreLabel(title: favorites.isEmpty ? "管理" : "管理 · \(favorites.count)") }.buttonStyle(.plain)
             }
             if favorites.isEmpty {
                 Text("在详情页或播放页点 ♥ 收藏").dsFont(14, relativeTo: .subheadline).foregroundStyle(STVTheme.secondary).padding(.horizontal, 16)
