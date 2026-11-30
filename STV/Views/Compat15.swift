@@ -7,13 +7,6 @@ import UIKit
 
 // MARK: Task.sleep(for:) -> nanoseconds (Duration is iOS 16+; iOS 15 only has nanoseconds)
 
-extension Task where Failure == Never {
-    /// iOS 16+ `Task.sleep(for:)` replacement usable on iOS 15.6 (non-throwing).
-    static func compatSleep(seconds: Double) async {
-        try? await Task<Never, Error>.sleep(nanoseconds: UInt64(max(0, seconds) * 1_000_000_000))
-    }
-}
-
 /// Throwing variants that rethrow cancellation like `Task.sleep(for:)` does.
 enum CompatSleep {
     static func milliseconds(_ ms: Double) async throws {
@@ -472,16 +465,19 @@ extension View {
 
 /// Route-based navigation link. iOS 16 uses the native value link; iOS 15 pushes
 /// through the global Router, which the compat navigation stack binds to its path.
-struct CompatRouteLink<Label: View>: View {
-    let value: Route
+struct CompatRouteLink<Value: Hashable, Label: View>: View {
+    let value: Value
     @ViewBuilder var label: () -> Label
 
     var body: some View {
         if #available(iOS 16.0, *) {
             NavigationLink(value: value, label: label)
-        } else {
-            Button { Router.push(value) } label: { label() }
+        } else if let route = value as? Route {
+            Button { Router.push(route) } label: { label() }
                 .buttonStyle(.plain)
+        } else {
+            // Non-Route value links need explicit destinations; those call sites use CompatValueLink.
+            Button(action: {}) { label() }.buttonStyle(.plain)
         }
     }
 }
@@ -502,6 +498,16 @@ extension View {
     func compatPersistentSystemOverlaysHidden() -> some View {
         if #available(iOS 16.0, *) {
             self.persistentSystemOverlays(.hidden)
+        } else {
+            self
+        }
+    }
+
+    /// iOS 16+ View-level `.kerning(_:)`; no-op on iOS 15 (use Text.kerning there if needed).
+    @ViewBuilder
+    func compatKerning(_ amount: CGFloat) -> some View {
+        if #available(iOS 16.0, *) {
+            self.kerning(amount)
         } else {
             self
         }

@@ -268,7 +268,12 @@ final class PlaybackCoordinator: NSObject, @preconcurrency AVPictureInPictureCon
     private var statusObservation: NSKeyValueObservation?
     @Published private(set) var waitingForMedia = false
     private var audioObservers: [NSObjectProtocol] = []
-    @available(iOS 16.0, *) private var nowPlaying: MPNowPlayingSession?
+    private var nowPlayingBox: Any?
+    @available(iOS 16.0, *)
+    private var nowPlaying: MPNowPlayingSession? {
+        get { nowPlayingBox as? MPNowPlayingSession }
+        set { nowPlayingBox = newValue }
+    }
     @Published private(set) var pipActive = false
     @Published var pipError: String?
     @Published private(set) var restoringPiP = false

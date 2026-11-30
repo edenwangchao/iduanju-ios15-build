@@ -204,7 +204,7 @@ struct PlayerProgressBar: View {
         scrubbing = false
     }
 
-    private func scrubGesture(width w: CGFloat, duration: Double, played: Double) -> some Gesture {
+    private func scrubGesture(width w: CGFloat, duration: Double, played: Double) -> AnyGesture<DragGesture.Value> {
         let dragPart = DragGesture(minimumDistance: 3)
             .updating($dragGestureActive) { _, active, _ in active = true }
             .onChanged { v in
@@ -224,19 +224,17 @@ struct PlayerProgressBar: View {
                 scrubbing = false
                 onInteract()
             }
-        let tapPart: AnyGesture<Void>
         if #available(iOS 16.0, *) {
-            tapPart = AnyGesture(SpatialTapGesture().onEnded { v in
+            return AnyGesture(dragPart.exclusively(before: SpatialTapGesture().onEnded { v in
                 co.seek(fraction: min(1, max(0, v.location.x / max(1, w))))
                 onInteract()
-            })
+            }))
         } else {
-            tapPart = AnyGesture(TapGesture().onEnded { _ in
-                co.seek(fraction: min(1, max(0, (drag ?? played) / max(1, duration))))
+            return AnyGesture(dragPart.exclusively(before: TapGesture().onEnded { _ in
+                co.seek(fraction: min(1, max(0, played / max(1, duration))))
                 onInteract()
-            })
+            }))
         }
-        return dragPart.exclusively(before: tapPart)
     }
 
     private func bubble(_ t: Double, _ d: Double, delta: Double) -> some View {
