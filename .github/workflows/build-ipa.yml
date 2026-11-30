@@ -1,0 +1,48 @@
+name: Build iOS 15.6 IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 90
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          brew install xcodegen
+
+      - name: Build unsigned IPA
+        env:
+          STV_BUILD_SIMULATOR: "0"
+          STV_RUN_TESTS: "0"
+        run: bash scripts/package.sh dist
+
+      - name: Upload IPA
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: STV-ios15-unsigned-ipa
+          path: dist/*.ipa
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: dist/logs/*.log
+          retention-days: 14
+          if-no-files-found: warn
