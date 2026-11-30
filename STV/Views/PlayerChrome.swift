@@ -144,7 +144,7 @@ struct PlayerProgressBar: View {
                         .accessibilityIdentifier("player.progress.bubble")
                 }
             }
-            .gesture(mini || duration <= 0 ? nil : scrubGesture(width: w, duration: duration, played: played))
+            .compatScrubGesture(enabled: !mini && duration > 0, width: w, duration: duration, played: played)
             .compatOnChange(of: dragGestureActive) { active in
                 if !active { cancelInterruptedScrub() }
             }
@@ -204,8 +204,8 @@ struct PlayerProgressBar: View {
         scrubbing = false
     }
 
-    private func scrubGesture(width w: CGFloat, duration: Double, played: Double) -> AnyGesture<DragGesture.Value> {
-        let dragPart = DragGesture(minimumDistance: 3)
+    private func dragGesturePart(width w: CGFloat, duration: Double, played: Double) -> some Gesture {
+        DragGesture(minimumDistance: 3)
             .updating($dragGestureActive) { _, active, _ in active = true }
             .onChanged { v in
                 if drag == nil {
@@ -224,16 +224,27 @@ struct PlayerProgressBar: View {
                 scrubbing = false
                 onInteract()
             }
-        if #available(iOS 16.0, *) {
-            return AnyGesture(dragPart.exclusively(before: SpatialTapGesture().onEnded { v in
-                co.seek(fraction: min(1, max(0, v.location.x / max(1, w))))
-                onInteract()
-            }))
+    }
+
+    /// iOS 16+ uses SpatialTapGesture (tap-to-seek at the tap position); iOS 15 uses a plain tap.
+    @ViewBuilder
+    private func compatScrubGesture(enabled: Bool, width w: CGFloat, duration: Double, played: Double) -> some View {
+        if enabled {
+            if #available(iOS 16.0, *) {
+                self.gesture(dragGesturePart(width: w, duration: duration, played: played)
+                    .exclusively(before: SpatialTapGesture().onEnded { v in
+                        co.seek(fraction: min(1, max(0, v.location.x / max(1, w))))
+                        onInteract()
+                    }))
+            } else {
+                self.gesture(dragGesturePart(width: w, duration: duration, played: played)
+                    .exclusively(before: TapGesture().onEnded { _ in
+                        co.seek(fraction: min(1, max(0, played / max(1, duration))))
+                        onInteract()
+                    }))
+            }
         } else {
-            return AnyGesture(dragPart.exclusively(before: TapGesture().onEnded { _ in
-                co.seek(fraction: min(1, max(0, played / max(1, duration))))
-                onInteract()
-            }))
+            self
         }
     }
 
