@@ -144,7 +144,7 @@ struct PlayerProgressBar: View {
                         .accessibilityIdentifier("player.progress.bubble")
                 }
             }
-            .compatScrubGesture(enabled: !mini && duration > 0, width: w, duration: duration, played: played)
+            .gesture(mini || duration <= 0 ? nil : scrubGesture(width: w, duration: duration, played: played))
             .compatOnChange(of: dragGestureActive) { active in
                 if !active { cancelInterruptedScrub() }
             }
@@ -226,26 +226,14 @@ struct PlayerProgressBar: View {
             }
     }
 
-    /// iOS 16+ uses SpatialTapGesture (tap-to-seek at the tap position); iOS 15 uses a plain tap.
-    @ViewBuilder
-    private func compatScrubGesture(enabled: Bool, width w: CGFloat, duration: Double, played: Double) -> some View {
-        if enabled {
-            if #available(iOS 16.0, *) {
-                self.gesture(dragGesturePart(width: w, duration: duration, played: played)
-                    .exclusively(before: SpatialTapGesture().onEnded { v in
-                        co.seek(fraction: min(1, max(0, v.location.x / max(1, w))))
-                        onInteract()
-                    }))
-            } else {
-                self.gesture(dragGesturePart(width: w, duration: duration, played: played)
-                    .exclusively(before: TapGesture().onEnded { _ in
-                        co.seek(fraction: min(1, max(0, played / max(1, duration))))
-                        onInteract()
-                    }))
-            }
-        } else {
-            self
-        }
+    /// Tap-to-seek uses the same gesture on both OS versions to keep the body type-checkable.
+    /// iOS 16's SpatialTapGesture (tap position seeking) is omitted on iOS 15 builds.
+    private func scrubGesture(width w: CGFloat, duration: Double, played: Double) -> some Gesture {
+        dragGesturePart(width: w, duration: duration, played: played)
+            .exclusively(before: TapGesture().onEnded { _ in
+                co.seek(fraction: min(1, max(0, played / max(1, duration))))
+                onInteract()
+            })
     }
 
     private func bubble(_ t: Double, _ d: Double, delta: Double) -> some View {
